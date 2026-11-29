@@ -385,10 +385,10 @@ class WorldRoPE(Module):
 
             grid_wh = torch.tensor((grid_w, grid_h), device = device, dtype = torch.float32)
             uv_min, uv_max = -2. * grid_wh, 3. * grid_wh
-            in_bounds = ((projected_uv > uv_min) & (projected_uv < uv_max)).float() * in_front
+            in_bounds = reduce((projected_uv > uv_min) & (projected_uv < uv_max), '... xy -> ... 1', 'all').float() * in_front
 
             key_phases = einsum(projected_uv.clamp(uv_min, uv_max), freqs, 'bv s m xy, h f xy -> bv h s m f')
-            weights = einx.multiply('bv s m, bv s m 1 -> bv s m', mix_weights, in_front)
+            weights = einx.multiply('bv s m, bv s m 1 -> bv s m', mix_weights, in_bounds)
 
             # 3. 3D covariance factors: longitudinal depth std + lateral patch footprint
 

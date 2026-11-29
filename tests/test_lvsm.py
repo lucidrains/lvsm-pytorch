@@ -6,7 +6,9 @@ from lvsm_pytorch import (
     CameraWrapper,
     MAE,
     WorldRoPE,
-    coor_descent
+    camera_to_local_rays,
+    coor_descent,
+    to_plucker_rays
 )
 
 param = pytest.mark.parametrize
@@ -47,6 +49,14 @@ def test_plucker_lvsm_and_mae():
 
     mae = MAE(lvsm = model)
     mae(torch.randn(2, 4, 4, 32, 32), torch.randn(2, 4, 6, 32, 32)).backward()
+
+    intrinsics, _, _ = make_cameras(1, 2, 16)
+    coords = torch.arange(16, dtype = torch.float32) + 0.5
+    gy, gx = torch.meshgrid(coords, coords, indexing = 'ij')
+    uniform = torch.stack((gx, gy, torch.ones_like(gx)), dim = 0).expand(1, 2, 3, 16, 16)
+
+    plucker = to_plucker_rays(intrinsics, torch.eye(3).expand(1, 2, 3, 3), torch.zeros(1, 2, 3), uniform)
+    assert torch.allclose(plucker, camera_to_local_rays(intrinsics, 16, 16), atol = 1e-5)
 
 @param('mixed', (False, True))
 @param('use_pope', (False, True))
@@ -182,6 +192,24 @@ def test_se3_invariance_via_camera_wrapper():
         )
 
     assert torch.allclose(out1, out2, atol = 1e-4)
+
+    # out-of-bounds projected keys must be zeroed
+
+    from lvsm_pytorch.world_rope import build_camera_cache
+
+    far_trans = translations[:, :2].clone()
+    far_trans[0, 1, 0] = 50.
+    cache = build_camera_cache((intrinsics[:, :2], rotations[:, :2], far_trans), grid_size = (4, 4), patch_size = 8)
+    rope = next(m for m in lvsm.modules() if isinstance(m, WorldRoPE))
+
+    _, _, key_cos, key_sin = rope.compute_rotations(
+        cache,
+        torch.full((1, 2, 16, 4), 0.25),
+        torch.ones(1, 2, 16, 4),
+        torch.full((1, 2, 16, 4), 0.1)
+    )
+    assert torch.allclose(key_cos[0, :, 16:], torch.zeros_like(key_cos[0, :, 16:]), atol = 1e-6)
+    assert torch.allclose(key_sin[0, :, 16:], torch.zeros_like(key_sin[0, :, 16:]), atol = 1e-6)
 
 def test_coor_descent_differentiable_k():
     scores = torch.tensor([[2., 1., 0.2, -0.5, -1.5, -2.5]], requires_grad = True)

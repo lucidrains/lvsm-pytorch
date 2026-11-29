@@ -217,8 +217,10 @@ def evaluate(model, eval_batches, use_world_rope):
             mix_weights, depths, _, budget_k = captured.pop('gmm')
             pred_depth = (mix_weights * depths).sum(dim = -1)
 
-            gt_depth = patch_mean(batch['gt_depth'])
-            gt_fg = patch_mean(batch['fg_mask'].float()) > 0.5
+            fg_float = batch['fg_mask'].float()
+            fg_frac = patch_mean(fg_float)
+            gt_fg = fg_frac > 0.5
+            gt_depth = patch_mean(batch['gt_depth'] * fg_float) / fg_frac.clamp(min = 1e-6)
 
             ctx_fg = gt_fg[:, 1:]
             pred_fg_depth = pred_depth[:, 1:][ctx_fg]

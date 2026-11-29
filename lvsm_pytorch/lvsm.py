@@ -49,6 +49,9 @@ def default(v, d):
 def divisible_by(num, den):
     return (num % den) == 0
 
+def l2norm(t, dim = -1, eps = 1e-6):
+    return F.normalize(t, dim = dim, eps = eps)
+
 def create_and_init_embed(embed_shape):
     params = nn.Parameter(torch.zeros(embed_shape))
     nn.init.normal_(params, std = 0.02)
@@ -760,13 +763,13 @@ def to_plucker_rays(
     K_inv = torch.linalg.inv(intrinsic_rotation)
 
     direction = einsum(extrinsic_rotation, K_inv, uniform_points, '... c1 c2, ... c1 c0, ... c0 h w -> ... c2 h w')
+    direction = l2norm(direction, dim = -3)
     points = einsum(-extrinsic_rotation, translation, '... c1 c2, ... c1 -> ... c2')
 
-    moments = torch.cross(
-        rearrange(points, '... c -> ... c 1 1'),
-        direction,
-        dim = -3
-    )
+    height, width = shape(direction, '... c [h w]')
+    points = repeat(points, '... c -> ... c h w', h = height, w = width)
+
+    moments = torch.cross(points, direction, dim = -3)
 
     return torch.cat((direction, moments), dim = -3)
 
