@@ -1,12 +1,12 @@
 [project]
 name = "lvsm-pytorch"
-version = "0.1.6"
+version = "0.2.0"
 description = "LVSM - Pytorch"
 authors = [
     { name = "Phil Wang", email = "lucidrains@gmail.com" }
 ]
 readme = "README.md"
-requires-python = ">= 3.9"
+requires-python = ">= 3.10"
 license = { file = "LICENSE" }
 keywords = [
     'artificial intelligence',
@@ -21,16 +21,17 @@ classifiers=[
     'Intended Audience :: Developers',
     'Topic :: Scientific/Engineering :: Artificial Intelligence',
     'License :: OSI Approved :: MIT License',
-    'Programming Language :: Python :: 3.9',
+    'Programming Language :: Python :: 3.10',
 ]
 
 dependencies = [
     "einx>=0.3.0",
     "einops>=0.8.0",
     "jaxtyping",
-    "torch>=2.0",
-    "torchvision",
-    "x-transformers>=1.42.5"
+    "PoPE-pytorch>=0.2.2",
+    "torch>=2.5",
+    "torch-einops-utils>=0.2.10",
+    "torchvision"
 ]
 
 [project.urls]

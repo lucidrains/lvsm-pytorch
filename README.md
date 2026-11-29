@@ -82,6 +82,9 @@ lvsm = LVSM(
     patch_size = 32,
     channels = 4,
     depth = 2,
+    use_world_rope = True,      # WorldRoPE (Kim et al.)
+    use_pope = True,            # PoPE (Gopalakrishnan et al.)
+    use_coor_descent = True,    # CoLT5 coordinate descent (Ainslie et al.)
 )
 
 model = CameraWrapper(lvsm)
@@ -227,5 +230,64 @@ loss.backward()
     eprint  = {2111.06377},
     archivePrefix = {arXiv},
     primaryClass = {cs.CV}
+}
+```
+
+```bibtex
+@misc{kim2026worldrope,
+    title   = {WorldRoPE: Probabilistic World-Centric Rotary Embedding for Multi-View Attention},
+    author  = {Mijeong Kim and Kyujin Lim and Bohyung Han},
+    year    = {2026},
+    eprint  = {2610.16337},
+    archivePrefix = {arXiv},
+    primaryClass = {cs.CV},
+    url     = {https://arxiv.org/abs/2610.16337}
+}
+```
+
+```bibtex
+@inproceedings{Ainslie2023CoLT5FL,
+    title   = {CoLT5: Faster Long-Range Transformers with Conditional Computation},
+    author  = {Joshua Ainslie and Tao Lei and Michiel de Jong and Santiago Ontañón and Siddhartha Brahma and Yury Zemlyanskiy and David Uthus and Mandy Guo and James Lee-Thorp and Yi Tay and Yun-Hsuan Sung and Sumit Sanghai},
+    year    = {2023},
+    eprint  = {2303.09752},
+    archivePrefix = {arXiv},
+    url     = {https://arxiv.org/abs/2303.09752}
+}
+```
+
+```bibtex
+@misc{gopalakrishnan2025decouplingwhatwherepolar,
+    title   = {Decoupling the "What" and "Where" With Polar Coordinate Positional Embeddings},
+    author  = {Anand Gopalakrishnan and Robert Csordás and Jürgen Schmidhuber and Michael C. Mozer},
+    year    = {2025},
+    eprint  = {2509.10534},
+    archivePrefix = {arXiv},
+    primaryClass = {cs.LG},
+    url     = {https://arxiv.org/abs/2509.10534}
+}
+```
+
+```bibtex
+@misc{kimiteam2026attentionresiduals,
+    title   = {Attention Residuals},
+    author  = {Kimi Team and Guangyu Chen and Yu Zhang and Jianlin Su and Weixin Xu and Siyuan Pan and Yaoyu Wang and Yucheng Wang and Guanduo Chen and Bohong Yin and Yutian Chen and Junjie Yan and Ming Wei and Y. Zhang and Fanqing Meng and Chao Hong and Xiaotong Xie and Shaowei Liu and Enzhe Lu and Yunpeng Tai and Yanru Chen and Xin Men and Haiqing Guo and Y. Charles and Haoyu Lu and Lin Sui and Jinguo Zhu and Zaida Zhou and Weiran He and Weixiao Huang and Xinran Xu and Yuzhi Wang and Guokun Lai and Yulun Du and Yuxin Wu and Zhilin Yang and Xinyu Zhou},
+    year    = {2026},
+    eprint  = {2603.15031},
+    archivePrefix = {arXiv},
+    primaryClass = {cs.CL},
+    url     = {https://arxiv.org/abs/2603.15031}
+}
+```
+
+```bibtex
+@misc{luo2026multiheadattentionresiduals,
+    title   = {Multi-Head Attention Residuals},
+    author  = {Cheng Luo and Zefan Cai and Junjie Hu},
+    year    = {2026},
+    eprint  = {2607.27230},
+    archivePrefix = {arXiv},
+    primaryClass = {cs.AI},
+    url     = {https://arxiv.org/abs/2607.27230}
 }
 ```
