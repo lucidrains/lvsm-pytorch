@@ -47,6 +47,12 @@ def test_plucker_lvsm_and_mae():
     pred = model(input_images = images, input_rays = rays, target_rays = target_rays)
     assert pred.shape == target_images.shape
 
+    model.eval()
+    embed1 = model.encode(images = images, rays = rays)
+    embed2 = model.encode(images = images, rays = rays)
+    assert embed1.shape == (2, 3, 4, 4, 64)
+    assert torch.allclose(embed1, embed2)
+
     mae = MAE(lvsm = model)
     mae(torch.randn(2, 4, 4, 32, 32), torch.randn(2, 4, 6, 32, 32)).backward()
 
@@ -191,7 +197,12 @@ def test_se3_invariance_via_camera_wrapper():
             input_images = images
         )
 
+        embed1 = wrapper.encode(intrinsics[:, :2], rotations[:, :2], translations[:, :2], images)
+        embed2 = wrapper.encode(intrinsics[:, :2], rot_shift[:, :2], trans_shift[:, :2], images)
+
     assert torch.allclose(out1, out2, atol = 1e-4)
+    assert embed1.shape == (1, 2, 4, 4, 64)
+    assert torch.allclose(embed1, embed2, atol = 1e-4)
 
     # out-of-bounds projected keys must be zeroed
 

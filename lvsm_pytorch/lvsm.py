@@ -383,7 +383,7 @@ class ImageAndPluckerRayEncoder(Module):
         # add input image embeddings, make it random to prevent overfitting
 
         if exists(self.input_image_embed):
-            if self.rand_input_image_embed:
+            if self.rand_input_image_embed and self.training:
                 max_num_images = size(self.input_image_embed, '[m] d')
 
                 randperm = torch.randn((batch, max_num_images), device = self.device).argsort(dim = -1)
@@ -645,6 +645,22 @@ class LVSM(Module):
         self._vgg = [vgg]
         return vgg.to(self.device)
 
+    def encode(
+        self,
+        images: Float['b i {self._c} h w'],
+        rays: Float['b i 6 h w'] | None = None,
+        cameras: tuple[Tensor, ...] | None = None,
+        num_images: Int['b'] | None = None,
+        **kwargs
+    ):
+        return self.image_and_ray_encoder(
+            images = images,
+            rays = rays,
+            cameras = cameras,
+            num_images = num_images,
+            **kwargs
+        )
+
     def forward(
         self,
         input_images: Float['b i {self._c} h w'],
@@ -784,6 +800,38 @@ class CameraWrapper(Module):
         # tensor typing
 
         self._c = lvsm._c
+
+    def encode(
+        self,
+        intrinsic_rotation: Float['b i 3 3'] | Float['b i 4'],
+        extrinsic_rotation: Float['b i 3 3'] | Float['b i 4'],
+        translation: Float['b i 3'],
+        images: Float['b i {self._c} h w'],
+        uniform_points: Float['b i 3 h w'] | None = None,
+        num_images: Int['b'] | None = None,
+        **kwargs
+    ):
+        if self.lvsm.use_world_rope:
+            return self.lvsm.encode(
+                images = images,
+                cameras = (intrinsic_rotation, extrinsic_rotation, translation),
+                num_images = num_images,
+                **kwargs
+            )
+
+        rays = to_plucker_rays(
+            intrinsic_rotation,
+            extrinsic_rotation,
+            translation,
+            uniform_points
+        )
+
+        return self.lvsm.encode(
+            images = images,
+            rays = rays,
+            num_images = num_images,
+            **kwargs
+        )
 
     def forward(
         self,

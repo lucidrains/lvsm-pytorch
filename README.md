@@ -118,6 +118,14 @@ pred_target_images = model(
     input_images = images,
 )
 
+# or extract 3d-fused representations directly for downstream policies
+
+embed = model.encode(
+    intrinsic_rotation = input_intrinsic_rotation,
+    extrinsic_rotation = input_extrinsic_rotation,
+    translation = input_translation,
+    images = images,
+) # (2, 4, 8, 8, 512)
 ```
 
 For an improvised self-supervised learning using masked autoencoder for reconstructing images and plucker rays, just import <a href="https://arxiv.org/abs/2111.06377">`MAE`</a> first and wrap your `LVSM` instance. Then pass in your images and rays
